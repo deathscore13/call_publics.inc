@@ -35,7 +35,7 @@ methodmap CallPublics __nullable__
      * Закрывать только через метод Close()!
      * 
      * @param gd            Объект GameData
-     * @param plugin        Дескриптор плагина
+     * @param plugin        Дескриптор плагина, если INVALID_HANDLE - всегда брать из gamedata
      * 
      * @return              Объект CallPublics
      * @error               Плагин не найден
@@ -45,17 +45,15 @@ methodmap CallPublics __nullable__
         DataPack pack = new DataPack();
         pack.WriteCell(CloneHandle(gd));
 
+        char buffer[PLATFORM_MAX_PATH];
+        if (gd.GetKeyValue("plugin", buffer, sizeof(buffer)) && buffer[0] &&
+            (plugin = FindPluginByFile(buffer)) == INVALID_HANDLE)
+            ThrowError("CallPublics: plugin '%s' not found", buffer);
+
         if (plugin == INVALID_HANDLE)
-        {
-            char buffer[PLATFORM_MAX_PATH];
-            gd.GetKeyValue("plugin", buffer, sizeof(buffer));
-            plugin = FindPluginByFile(buffer);
+            ThrowError("CallPublics: plugin '0x%08X' not found", plugin);
 
-            if (plugin == INVALID_HANDLE)
-                ThrowError("CallPublics: plugin '%s' not found", buffer);
-        }
         pack.WriteCell(plugin);
-
         return view_as<CallPublics>(pack);
     }
 
